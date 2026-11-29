@@ -1,7 +1,7 @@
 # GitHub Copilot Instructions
 
 ## Project Overview
-This is a Recipe Sharing Platform that allows visitors to discover, search, filter, create, view, edit, publish, and delete recipes.
+This is a Recipe Sharing Platform that allows visitors to discover, search, filter, and view published recipes. Registered users can submit recipes, which are published immediately. Only administrators can edit or delete recipes.
 
 Follow the approved project specification in `specs/recipe-sharing-platform/spec.md`. Do not introduce features outside the agreed MVP scope.
 
@@ -33,17 +33,18 @@ Follow the approved Recipe entity in the project specification.
 
 A recipe contains:
 - Author name.
+- The ID of the authenticated user who submitted it.
 - Recipe name.
 - Description.
 - Category.
 - Ordered ingredient entries.
 - Ordered instruction entries.
 - Positive whole-number cooking time in minutes.
-- Publication status: `draft` or `published`.
+- Publication status; a successful new submission is published immediately.
 
 Use TypeScript types or interfaces for structured recipe data.
 
-Draft recipes must not appear in public browsing, search, category filtering, or public detail pages.
+Only published recipes appear in public browsing, search, category filtering, or public detail pages.
 
 ## Naming Conventions
 - Use PascalCase for React components and component files.
@@ -78,13 +79,18 @@ Run the available checks before committing:
 There is currently no dedicated test script in `package.json`. Do not claim tests have passed unless an actual test suite has been run.
 
 ## MVP Boundaries
+The MVP includes registration and sign-in. Authentication establishes identity; authorization enforces the `user` and `admin` roles.
+
+- Anyone can browse published recipes without signing in.
+- A registered, signed-in user can submit recipes; each new recipe is published immediately and associated with its submitter.
+- Regular users cannot edit or delete any recipe, including their own.
+- Only administrators can edit or delete recipes.
+
 Do not add the following unless the team explicitly approves a future enhancement:
-- Authentication or user accounts.
-- Identity-based recipe ownership enforcement.
 - Ratings or comments.
 - Saved recipes.
 
-Anyone can manage recipes in the shared collection in the MVP. An author name is descriptive information, not proof of identity.
+An author name is descriptive information, not proof of identity or authorization. Do not assume authentication, role enforcement, or database support has been implemented unless it exists in the current codebase.
 
 ## Important Development Guidance
 - Inspect the existing code before making changes.

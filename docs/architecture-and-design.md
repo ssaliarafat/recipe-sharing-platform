@@ -9,7 +9,7 @@
 
 ## 1. Project Overview
 
-The Recipe Sharing Platform is a web application that allows visitors to discover, browse, search, filter, create, edit and delete recipes.
+The Recipe Sharing Platform allows anyone to discover, browse, search and filter published recipes. Users register and sign in before submitting recipes, which are published immediately. Only administrators can edit or delete recipes.
 
 The application will prioritize simplicity, accessibility, maintainability and a consistent user experience.
 
@@ -30,9 +30,19 @@ Server Components will be used by default. Client Components will only be introd
 
 ## 3. Database Architecture
 
-The database will use four core entities.
+The database will use the following core entities.
 
-### 3.1 Category
+### 3.1 User
+
+Stores registered accounts and their authorization role.
+
+Fields:
+- `id`: UUID, primary key
+- `role`: `user` or `admin`
+
+Authentication establishes the signed-in user's identity. Authorization uses the account role to determine permitted actions.
+
+### 3.2 Category
 
 Stores recipe categories.
 
@@ -41,7 +51,7 @@ Fields:
 - `name`: Category name
 - `slug`: URL-friendly category identifier
 
-### 3.2 Recipe
+### 3.3 Recipe
 
 Stores the main recipe information.
 
@@ -50,13 +60,14 @@ Fields:
 - `title`: Recipe title
 - `description`: Recipe description
 - `author_name`: Contributor's displayed name
+- `submitted_by_user_id`: Foreign key referencing the submitting User
 - `category_id`: Foreign key referencing Category
 - `cooking_time_minutes`: Estimated preparation and cooking time
 - `status`: Draft or published
 - `created_at`: Creation timestamp
 - `updated_at`: Last update timestamp
 
-### 3.3 RecipeIngredient
+### 3.4 RecipeIngredient
 
 Stores ingredients associated with each recipe.
 
@@ -66,7 +77,7 @@ Fields:
 - `ingredient_text`: Ingredient name and quantity
 - `position`: Display order
 
-### 3.4 RecipeInstruction
+### 3.5 RecipeInstruction
 
 Stores preparation instructions associated with each recipe.
 
@@ -76,10 +87,12 @@ Fields:
 - `instruction_text`: Preparation instruction
 - `position`: Display order
 
-### 3.5 Entity Relationships
+### 3.6 Entity Relationships
 
 - One Category can contain multiple Recipes.
 - Each Recipe belongs to one Category.
+- One User can submit multiple Recipes.
+- Each Recipe is associated with the User who submitted it.
 - One Recipe can contain multiple RecipeIngredients.
 - One Recipe can contain multiple RecipeInstructions.
 
@@ -92,9 +105,11 @@ Deleting a recipe should also remove its associated ingredients and instructions
 | `/` | Homepage |
 | `/recipes` | Recipe collection with search and category filtering |
 | `/recipes/[id]` | Recipe details |
-| `/recipes/create` | Create a recipe |
-| `/recipes/manage` | Manage existing recipes |
-| `/recipes/[id]/edit` | Edit an existing recipe |
+| `/register` | Register a user account |
+| `/login` | Sign in |
+| `/recipes/create` | Submit a recipe (signed-in users; published immediately) |
+| `/recipes/manage` | Manage recipes (administrators only) |
+| `/recipes/[id]/edit` | Edit a recipe (administrators only) |
 
 ## 5. Component Architecture
 
@@ -157,17 +172,16 @@ The first release will include:
 
 1. Displaying the recipe collection.
 2. Viewing individual recipe details.
-3. Creating recipes.
-4. Validating recipe forms.
-5. Searching recipes.
-6. Filtering recipes by category.
-7. Editing existing recipes.
-8. Deleting recipes.
+3. User registration and sign-in.
+4. Submitting recipes for signed-in users, with immediate publication and submitter association.
+5. Validating recipe forms.
+6. Searching recipes.
+7. Filtering recipes by category.
+8. Editing and deleting recipes for administrators only.
 9. Shared navigation and responsive layouts.
 
 The following features are outside the initial MVP:
 
-- User registration and authentication.
 - Ratings and reviews.
 - Comments.
 - Saved or bookmarked recipes.

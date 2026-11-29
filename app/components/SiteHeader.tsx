@@ -40,6 +40,14 @@ export default function SiteHeader() {
                 </span>
               </Link>
             </li>
+            <li>
+              <Link
+                href="/recipes/create"
+                className="rounded-md px-3 py-2 text-sm font-medium text-[#514b43] transition-colors hover:text-[#bd593b]"
+              >
+                Create recipe
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>
