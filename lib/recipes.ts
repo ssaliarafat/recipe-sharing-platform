@@ -1,6 +1,10 @@
 import "server-only";
 import { getDatabase } from "@/lib/db";
-import type { Recipe, RecipeStatus } from "@/lib/types";
+import type {
+  Recipe,
+  RecipeCategory,
+  RecipeStatus,
+} from "@/lib/types";
 
 function readRecord(value: unknown): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -50,6 +54,16 @@ function readRecipeStatus(value: unknown): RecipeStatus {
   }
 
   throw new Error("The database returned an invalid recipe status.");
+}
+
+function readRecipeCategory(value: unknown): RecipeCategory {
+  const row = readRecord(value);
+
+  return {
+    id: readString(row, "id"),
+    name: readString(row, "name"),
+    slug: readString(row, "slug"),
+  };
 }
 
 function readRecipeRow(value: unknown): Recipe {
@@ -123,4 +137,99 @@ export async function getPublishedRecipes(): Promise<Recipe[]> {
 
   const rows: unknown[] = result;
   return rows.map(readRecipeRow);
+}
+
+export async function getRecipeCategories(): Promise<RecipeCategory[]> {
+  const sql = getDatabase();
+  const result: unknown = await sql`
+    SELECT
+      id::text AS id,
+      name,
+      slug
+    FROM categories
+    ORDER BY name
+  `;
+
+  if (!Array.isArray(result)) {
+    throw new Error("The database returned invalid recipe categories.");
+  }
+
+  return (result as unknown[]).map(readRecipeCategory);
+}
+
+export async function createPublishedRecipe(input: {
+  authorName: string;
+  name: string;
+  description: string;
+  categoryId: string;
+  cookingTime: number;
+  ingredients: string[];
+  instructions: string[];
+}): Promise<void> {
+  const sql = getDatabase();
+  const categoryResult: unknown = await sql`
+    SELECT id
+    FROM categories
+    WHERE id = ${input.categoryId}::uuid
+  `;
+
+  if (!Array.isArray(categoryResult) || categoryResult.length !== 1) {
+    throw new Error("The selected category is not available.");
+  }
+
+  await sql.transaction((txn) => [
+    txn`
+      WITH inserted_recipe AS (
+        INSERT INTO recipes (
+          author_name,
+          name,
+          description,
+          category_id,
+          cooking_time_minutes,
+          status
+        )
+        VALUES (
+          ${input.authorName},
+          ${input.name},
+          ${input.description},
+          ${input.categoryId}::uuid,
+          ${input.cookingTime},
+          'published'
+        )
+        RETURNING id
+      ),
+      inserted_ingredients AS (
+        INSERT INTO recipe_ingredients (
+          recipe_id,
+          ingredient_text,
+          position
+        )
+        SELECT
+          recipe.id,
+          ingredient.text,
+          CAST(ingredient.position AS INTEGER)
+        FROM inserted_recipe AS recipe
+        CROSS JOIN UNNEST(${input.ingredients}::text[])
+          WITH ORDINALITY AS ingredient(text, position)
+        RETURNING id
+      ),
+      inserted_instructions AS (
+        INSERT INTO recipe_instructions (
+          recipe_id,
+          instruction_text,
+          position
+        )
+        SELECT
+          recipe.id,
+          instruction.text,
+          CAST(instruction.position AS INTEGER)
+        FROM inserted_recipe AS recipe
+        CROSS JOIN UNNEST(${input.instructions}::text[])
+          WITH ORDINALITY AS instruction(text, position)
+        RETURNING id
+      )
+      SELECT id::text AS id
+      FROM inserted_recipe
+    `,
+  ]);
 }
