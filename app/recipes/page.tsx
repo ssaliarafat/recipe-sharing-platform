@@ -1,9 +1,6 @@
+import { Suspense } from "react";
 import RecipeCard from "../components/RecipeCard";
-import { demoRecipes } from "@/lib/recipes";
-
-const publishedRecipes = demoRecipes.filter(
-  (recipe) => recipe.status === "published",
-);
+import { getPublishedRecipes } from "@/lib/recipes";
 
 export default function RecipeCollectionPage() {
   return (
@@ -23,34 +20,56 @@ export default function RecipeCollectionPage() {
         </p>
       </header>
 
-      {publishedRecipes.length === 0 ? (
-        <div
-          aria-labelledby="empty-recipes-heading"
-          className="rounded-2xl border border-dashed border-[#d8b5a4] bg-white/70 px-6 py-12 text-center"
-          role="status"
-        >
-          <h2
-            id="empty-recipes-heading"
-            className="text-xl font-semibold text-[#28251f]"
+      <Suspense
+        fallback={
+          <div
+            aria-busy="true"
+            className="rounded-2xl border border-[#eae3d9] bg-white/70 px-6 py-12 text-center text-[#777168]"
+            role="status"
           >
-            No published recipes yet
-          </h2>
-          <p className="mx-auto mt-2 max-w-md leading-7 text-[#777168]">
-            There are no recipes to browse right now. Please check back soon.
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {publishedRecipes.map((recipe) => (
-            <RecipeCard
-              key={recipe.id}
-              name={recipe.name}
-              description={recipe.description}
-              category={recipe.category}
-            />
-          ))}
-        </div>
-      )}
+            Loading recipes...
+          </div>
+        }
+      >
+        <PublishedRecipes />
+      </Suspense>
     </section>
+  );
+}
+
+async function PublishedRecipes() {
+  const publishedRecipes = await getPublishedRecipes();
+
+  if (publishedRecipes.length === 0) {
+    return (
+      <div
+        aria-labelledby="empty-recipes-heading"
+        className="rounded-2xl border border-dashed border-[#d8b5a4] bg-white/70 px-6 py-12 text-center"
+        role="status"
+      >
+        <h2
+          id="empty-recipes-heading"
+          className="text-xl font-semibold text-[#28251f]"
+        >
+          No published recipes yet
+        </h2>
+        <p className="mx-auto mt-2 max-w-md leading-7 text-[#777168]">
+          There are no recipes to browse right now. Please check back soon.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {publishedRecipes.map((recipe) => (
+        <RecipeCard
+          key={recipe.id}
+          name={recipe.name}
+          description={recipe.description}
+          category={recipe.category}
+        />
+      ))}
+    </div>
   );
 }
