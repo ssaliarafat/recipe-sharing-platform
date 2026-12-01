@@ -1,54 +1,67 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import type { Recipe } from "@/lib/types";
+import { getPublishedRecipeById } from "@/lib/recipes";
 
-const recipes: Recipe[] = [];
-
-export default async function RecipeDetailPage({
-    params,
+export default function RecipeDetailPage({
+  params,
 }: {
-    params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>;
 }) {
-    const { id } = await params;
+  return (
+    <Suspense
+      fallback={
+        <div className="px-6 py-12 text-center" role="status">
+          Loading recipe...
+        </div>
+      }
+    >
+      <RecipeDetails params={params} />
+    </Suspense>
+  );
+}
 
-    const recipe = recipes.find((item) => item.id === id);
+async function RecipeDetails({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
-    if (!recipe || recipe.status !== "published") {
-        notFound();
-    }
+  const recipe = await getPublishedRecipeById(id);
 
-    return (
-        <main className="mx-auto max-w-3xl px-6 py-12">
-            <p className="mb-2 text-sm font-medium text-[#bd593b]">
-                {recipe.category}
-            </p>
+  if (!recipe) {
+    notFound();
+  }
 
-            <h1 className="mb-4 text-4xl font-bold">{recipe.name}</h1>
+  return (
+    <main className="mx-auto max-w-3xl px-6 py-12">
+      <p className="mb-2 text-sm font-medium text-[#bd593b]">
+        {recipe.category}
+      </p>
 
-            <p className="mb-6 text-[#777168]">{recipe.description}</p>
+      <h1 className="mb-4 text-4xl font-bold">{recipe.name}</h1>
 
-            <p className="mb-8 text-sm">
-                By {recipe.authorName} · {recipe.cookingTime} minutes
-            </p>
+      <p className="mb-6 text-[#777168]">{recipe.description}</p>
 
-            <section className="mb-8">
-                <h2 className="mb-4 text-2xl font-semibold">Ingredients</h2>
+      <p className="mb-8 text-sm">
+        By {recipe.authorName} · {recipe.cookingTime} minutes
+      </p>
 
-                <ul className="list-disc space-y-2 pl-6">
-                    {recipe.ingredients.map((ingredient, index) => (
-                        <li key={index}>{ingredient}</li>
-                    ))}
-                </ul>
-            </section>
+      <section className="mb-8">
+        <h2 className="mb-4 text-2xl font-semibold">Ingredients</h2>
 
-            <section>
-                <h2 className="mb-4 text-2xl font-semibold">Instructions</h2>
+        <ul className="list-disc space-y-2 pl-6">
+          {recipe.ingredients.map((ingredient, index) => (
+            <li key={index}>{ingredient}</li>
+          ))}
+        </ul>
+      </section>
 
-                <ol className="list-decimal space-y-3 pl-6">
-                    {recipe.instructions.map((instruction, index) => (
-                        <li key={index}>{instruction}</li>
-                    ))}
-                </ol>
-            </section>
-        </main>
-    );
+      <section>
+        <h2 className="mb-4 text-2xl font-semibold">Instructions</h2>
+
+        <ol className="list-decimal space-y-3 pl-6">
+          {recipe.instructions.map((instruction, index) => (
+            <li key={index}>{instruction}</li>
+          ))}
+        </ol>
+      </section>
+    </main>
+  );
 }

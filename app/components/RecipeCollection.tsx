@@ -3,6 +3,7 @@
 import { useState } from "react";
 import RecipeCard from "@/app/components/RecipeCard";
 import type { Recipe, RecipeCategory } from "@/lib/types";
+import Link from "next/link";
 
 export default function RecipeCollection({
   recipes,
@@ -12,15 +13,35 @@ export default function RecipeCollection({
   categories: RecipeCategory[];
 }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const selectedCategory = categories.find(
     (category) => category.id === selectedCategoryId,
   );
-  const filteredRecipes = selectedCategory
-    ? recipes.filter((recipe) => recipe.categoryId === selectedCategory.id)
-    : recipes;
+  const filteredRecipes = recipes.filter((recipe) => {
+    const matchesCategory =
+      !selectedCategory || recipe.categoryId === selectedCategory.id;
 
+    const matchesSearch = recipe.name
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase());
+
+    return matchesCategory && matchesSearch;
+  });
   return (
     <div className="space-y-6">
+      <div className="mx-auto max-w-md space-y-2 text-center">
+        <label htmlFor="recipe-search" className="block font-semibold">
+          Search recipes by name
+        </label>
+        <input
+          id="recipe-search"
+          type="search"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="e.g. Matooke"
+          className="w-full rounded-lg border border-[#d8cfc2] bg-white px-4 py-3"
+        />
+      </div>
       <div className="mx-auto max-w-xs space-y-2 text-center">
         <label htmlFor="recipe-category" className="block font-semibold">
           Filter by category
@@ -50,14 +71,18 @@ export default function RecipeCollection({
             id="empty-recipes-heading"
             className="text-xl font-semibold text-[#28251f]"
           >
-            {selectedCategory
-              ? `No published recipes in ${selectedCategory.name} yet`
-              : "No published recipes yet"}
+            {searchQuery.trim()
+              ? `No recipes found for "${searchQuery.trim()}"`
+              : selectedCategory
+                ? `No published recipes in ${selectedCategory.name} yet`
+                : "No published recipes yet"}
           </h2>
           <p className="mx-auto mt-2 max-w-md leading-7 text-[#777168]">
-            {selectedCategory
-              ? "There are no recipes to browse in this category right now. Choose another category or All Categories."
-              : "There are no recipes to browse right now. Please check back soon."}
+            {searchQuery.trim()
+              ? "Try another recipe name or clear your search."
+              : selectedCategory
+                ? "There are no recipes to browse in this category right now. Choose another category or All Categories."
+                : "There are no recipes to browse right now. Please check back soon."}
           </p>
         </div>
       ) : (
@@ -69,12 +94,17 @@ export default function RecipeCollection({
           ) : null}
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredRecipes.map((recipe) => (
-              <RecipeCard
+              <Link
                 key={recipe.id}
-                name={recipe.name}
-                description={recipe.description}
-                category={recipe.category}
-              />
+                href={`/recipes/${recipe.id}`}
+                className="block h-full"
+              >
+                <RecipeCard
+                  name={recipe.name}
+                  description={recipe.description}
+                  category={recipe.category}
+                />
+              </Link>
             ))}
           </div>
         </>
