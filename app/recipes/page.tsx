@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import RecipeCard from "../components/RecipeCard";
-import { getPublishedRecipes } from "@/lib/recipes";
+import RecipeCollection from "../components/RecipeCollection";
+import { getPublishedRecipes, getRecipeCategories } from "@/lib/recipes";
 
 export default function RecipeCollectionPage() {
   return (
     <section aria-labelledby="recipes-heading" className="space-y-8">
-      <header className="max-w-2xl">
+      <header className="mx-auto max-w-2xl text-center">
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#bd593b]">
           Find your next favorite
         </p>
@@ -38,38 +38,10 @@ export default function RecipeCollectionPage() {
 }
 
 async function PublishedRecipes() {
-  const publishedRecipes = await getPublishedRecipes();
+  const [publishedRecipes, categories] = await Promise.all([
+    getPublishedRecipes(),
+    getRecipeCategories(),
+  ]);
 
-  if (publishedRecipes.length === 0) {
-    return (
-      <div
-        aria-labelledby="empty-recipes-heading"
-        className="rounded-2xl border border-dashed border-[#d8b5a4] bg-white/70 px-6 py-12 text-center"
-        role="status"
-      >
-        <h2
-          id="empty-recipes-heading"
-          className="text-xl font-semibold text-[#28251f]"
-        >
-          No published recipes yet
-        </h2>
-        <p className="mx-auto mt-2 max-w-md leading-7 text-[#777168]">
-          There are no recipes to browse right now. Please check back soon.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {publishedRecipes.map((recipe) => (
-        <RecipeCard
-          key={recipe.id}
-          name={recipe.name}
-          description={recipe.description}
-          category={recipe.category}
-        />
-      ))}
-    </div>
-  );
+  return <RecipeCollection recipes={publishedRecipes} categories={categories} />;
 }

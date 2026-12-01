@@ -88,6 +88,7 @@ function readRecipeRow(value: unknown): Recipe {
     authorName: readString(row, "authorName"),
     name: readString(row, "name"),
     description: readString(row, "description"),
+    categoryId: readString(row, "categoryId"),
     category: readString(row, "category"),
     ingredients: readStringArray(row, "ingredients"),
     instructions: readStringArray(row, "instructions"),
@@ -107,6 +108,7 @@ export async function getPublishedRecipes(): Promise<Recipe[]> {
       recipe.author_name AS "authorName",
       recipe.name,
       recipe.description,
+      category.id::text AS "categoryId",
       category.name AS category,
       ARRAY(
         SELECT ingredient.ingredient_text

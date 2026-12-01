@@ -23,6 +23,7 @@ export interface Recipe {
   authorName: string;
   name: string;
   description: string;
+  categoryId: string;
   category: string;
   ingredients: string[];
   instructions: string[];
