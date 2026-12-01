@@ -20,7 +20,7 @@
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified, including unauthenticated shared editing and deletion
+- [x] Dependencies and assumptions identified, including authenticated submission and administrator-only editing and deletion
 
 ## Feature Readiness
 
@@ -31,7 +31,7 @@
 
 ## Notes
 
-- MVP decision: no authentication or accounts; recipe author name is unverified display metadata, and visitors can manage recipes in the shared collection without identity-based ownership controls.
+- MVP decision: public browsing requires no sign-in; recipe submission requires a registered, signed-in user and publishes immediately. Recipes are associated with their submitting user. Only administrators can edit or delete recipes.
 - The only implementation-adjacent details are the user-requested stack context and conceptual endpoint outline; both are isolated and non-normative. Functional requirements and success criteria remain technology-agnostic.
-- Authenticated ownership and identity-based access restrictions are future enhancements, not MVP blockers.
+- Authentication establishes user identity; authorization enforces the distinct `user` and `admin` roles and permissions.
 - Items marked incomplete require spec updates before `/speckit.clarify` or `/speckit.plan`.
