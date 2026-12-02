@@ -1,12 +1,33 @@
-import { Suspense } from "react";
+import type { Metadata } from "next";
+import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getPublishedRecipeById } from "@/lib/recipes";
 
+type RecipeDetailPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+const getCachedPublishedRecipeById = cache(getPublishedRecipeById);
+
+export async function generateMetadata({
+  params,
+}: RecipeDetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const recipe = await getCachedPublishedRecipeById(id);
+
+  if (!recipe) {
+    notFound();
+  }
+
+  return {
+    title: recipe.name,
+    description: recipe.description,
+  };
+}
+
 export default function RecipeDetailPage({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: RecipeDetailPageProps) {
   return (
     <Suspense
       fallback={
@@ -20,17 +41,17 @@ export default function RecipeDetailPage({
   );
 }
 
-async function RecipeDetails({ params }: { params: Promise<{ id: string }> }) {
+async function RecipeDetails({ params }: RecipeDetailPageProps) {
   const { id } = await params;
 
-  const recipe = await getPublishedRecipeById(id);
+  const recipe = await getCachedPublishedRecipeById(id);
 
   if (!recipe) {
     notFound();
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <article className="mx-auto max-w-3xl px-6 py-12">
       <p className="mb-2 text-sm font-medium text-[#bd593b]">
         {recipe.category}
       </p>
@@ -62,6 +83,6 @@ async function RecipeDetails({ params }: { params: Promise<{ id: string }> }) {
           ))}
         </ol>
       </section>
-    </main>
+    </article>
   );
 }
