@@ -25,9 +25,7 @@ export async function generateMetadata({
   };
 }
 
-export default function RecipeDetailPage({
-  params,
-}: RecipeDetailPageProps) {
+export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
   return (
     <Suspense
       fallback={
@@ -51,14 +49,16 @@ async function RecipeDetails({ params }: RecipeDetailPageProps) {
   }
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12">
-      <p className="mb-2 text-sm font-medium text-[#bd593b]">
+    <article className="mx-auto max-w-3xl break-words px-1 py-6 sm:px-6 sm:py-12">
+      <p className="mb-2 text-sm font-semibold text-accent-dark">
         {recipe.category}
       </p>
 
-      <h1 className="mb-4 text-4xl font-bold">{recipe.name}</h1>
+      <h1 className="mb-4 text-3xl font-bold leading-tight sm:text-4xl">
+        {recipe.name}
+      </h1>
 
-      <p className="mb-6 text-[#777168]">{recipe.description}</p>
+      <p className="mb-6 leading-7 text-muted">{recipe.description}</p>
 
       <p className="mb-8 text-sm">
         By {recipe.authorName} · {recipe.cookingTime} minutes

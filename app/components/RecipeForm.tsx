@@ -1,12 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { RecipeCategory, RecipeFormState } from "@/lib/types";
+import type { RecipeCategory, RecipeFormState, UserRole } from "@/lib/types";
 import { createRecipe } from "@/app/recipes/create/actions";
+import FeedbackMessage from "@/app/components/FeedbackMessage";
+import FormField from "@/app/components/FormField";
+import SubmitButton from "@/app/components/SubmitButton";
 
 const initialState: RecipeFormState = {
   values: {
-    authorName: "",
     name: "",
     description: "",
     categoryId: "",
@@ -17,8 +19,10 @@ const initialState: RecipeFormState = {
 
 export default function RecipeForm({
   categories,
+  role,
 }: {
   categories: RecipeCategory[];
+  role: UserRole;
 }) {
   const [state, formAction, pending] = useActionState(
     createRecipe,
@@ -29,109 +33,77 @@ export default function RecipeForm({
 
   function updateIngredient(index: number, value: string) {
     setIngredients((current) =>
-      current.map((item, itemIndex) =>
-        itemIndex === index ? value : item,
-      ),
+      current.map((item, itemIndex) => (itemIndex === index ? value : item)),
     );
   }
 
   function updateInstruction(index: number, value: string) {
     setInstructions((current) =>
-      current.map((item, itemIndex) =>
-        itemIndex === index ? value : item,
-      ),
+      current.map((item, itemIndex) => (itemIndex === index ? value : item)),
     );
   }
 
   return (
     <form action={formAction} className="space-y-8">
       {state.message ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          {state.message}
-        </p>
+        <FeedbackMessage tone="error">{state.message}</FeedbackMessage>
       ) : null}
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <div className="space-y-2">
-          <label htmlFor="authorName" className="font-semibold">
-            Author name
-          </label>
-          <input
-            id="authorName"
-            name="authorName"
-            required
-            defaultValue={state.values.authorName}
-            className="w-full rounded-lg border border-[#d8cfc2] px-4 py-3"
-            aria-invalid={state.errors.authorName ? true : undefined}
-            aria-describedby={
-              state.errors.authorName ? "authorName-error" : undefined
-            }
-          />
-          {state.errors.authorName ? (
-            <p id="authorName-error" className="text-sm text-red-700">
-              {state.errors.authorName}
-            </p>
-          ) : null}
-        </div>
+      <p className="text-sm leading-6 text-muted">
+        {role === "ADMIN"
+          ? "Recipes you create are published immediately."
+          : "Your recipe will be reviewed by an admin before it is published."}
+      </p>
 
-        <div className="space-y-2">
-          <label htmlFor="name" className="font-semibold">
-            Recipe name
-          </label>
-          <input
-            id="name"
-            name="name"
-            required
-            defaultValue={state.values.name}
-            className="w-full rounded-lg border border-[#d8cfc2] px-4 py-3"
-            aria-invalid={state.errors.name ? true : undefined}
-            aria-describedby={state.errors.name ? "name-error" : undefined}
-          />
-          {state.errors.name ? (
-            <p id="name-error" className="text-sm text-red-700">
-              {state.errors.name}
-            </p>
-          ) : null}
-        </div>
-      </div>
+      <FormField id="name" label="Recipe name">
+        <input
+          id="name"
+          name="name"
+          required
+          defaultValue={state.values.name}
+          className="min-h-11 w-full rounded-lg border border-control bg-white px-4 py-3"
+          aria-invalid={state.errors.name ? true : undefined}
+          aria-describedby={state.errors.name ? "name-error" : undefined}
+        />
+        {state.errors.name ? (
+          <p id="name-error" role="alert" className="text-sm text-red-700">
+            {state.errors.name}
+          </p>
+        ) : null}
+      </FormField>
 
-      <div className="space-y-2">
-        <label htmlFor="description" className="font-semibold">
-          Description
-        </label>
+      <FormField id="description" label="Description">
         <textarea
           id="description"
           name="description"
           required
           rows={5}
           defaultValue={state.values.description}
-          className="w-full resize-y rounded-lg border border-[#d8cfc2] px-4 py-3"
+          className="min-h-11 w-full resize-y rounded-lg border border-control bg-white px-4 py-3"
           aria-invalid={state.errors.description ? true : undefined}
           aria-describedby={
             state.errors.description ? "description-error" : undefined
           }
         />
         {state.errors.description ? (
-          <p id="description-error" className="text-sm text-red-700">
+          <p
+            id="description-error"
+            role="alert"
+            className="text-sm text-red-700"
+          >
             {state.errors.description}
           </p>
         ) : null}
-      </div>
+      </FormField>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <div className="space-y-2">
-          <label htmlFor="categoryId" className="font-semibold">
-            Category
-          </label>
+        <FormField id="categoryId" label="Category">
           <select
             id="categoryId"
             name="categoryId"
             required
             defaultValue={state.values.categoryId}
-            className="w-full rounded-lg border border-[#d8cfc2] bg-white px-4 py-3"
+            className="min-h-11 w-full rounded-lg border border-control bg-white px-4 py-3"
             aria-invalid={state.errors.categoryId ? true : undefined}
             aria-describedby={
               state.errors.categoryId ? "categoryId-error" : undefined
@@ -145,21 +117,22 @@ export default function RecipeForm({
             ))}
           </select>
           {state.errors.categoryId ? (
-            <p id="categoryId-error" className="text-sm text-red-700">
+            <p
+              id="categoryId-error"
+              role="alert"
+              className="text-sm text-red-700"
+            >
               {state.errors.categoryId}
             </p>
           ) : null}
           {categories.length === 0 ? (
-            <p className="text-sm text-[#777168]">
+            <p className="text-sm text-muted">
               No categories are available. Apply migration 0002 to seed them.
             </p>
           ) : null}
-        </div>
+        </FormField>
 
-        <div className="space-y-2">
-          <label htmlFor="cookingTime" className="font-semibold">
-            Cooking time (minutes)
-          </label>
+        <FormField id="cookingTime" label="Cooking time (minutes)">
           <input
             id="cookingTime"
             name="cookingTime"
@@ -168,18 +141,22 @@ export default function RecipeForm({
             min="1"
             step="1"
             defaultValue={state.values.cookingTime}
-            className="w-full rounded-lg border border-[#d8cfc2] px-4 py-3"
+            className="min-h-11 w-full rounded-lg border border-control bg-white px-4 py-3"
             aria-invalid={state.errors.cookingTime ? true : undefined}
             aria-describedby={
               state.errors.cookingTime ? "cookingTime-error" : undefined
             }
           />
           {state.errors.cookingTime ? (
-            <p id="cookingTime-error" className="text-sm text-red-700">
+            <p
+              id="cookingTime-error"
+              role="alert"
+              className="text-sm text-red-700"
+            >
               {state.errors.cookingTime}
             </p>
           ) : null}
-        </div>
+        </FormField>
       </div>
 
       <fieldset className="space-y-3">
@@ -189,10 +166,8 @@ export default function RecipeForm({
             <input
               name="ingredients"
               value={ingredient}
-              onChange={(event) =>
-                updateIngredient(index, event.target.value)
-              }
-              className="min-w-0 flex-1 rounded-lg border border-[#d8cfc2] px-4 py-3"
+              onChange={(event) => updateIngredient(index, event.target.value)}
+              className="min-h-11 min-w-0 flex-1 rounded-lg border border-control bg-white px-4 py-3"
               aria-label={`Ingredient ${index + 1}`}
               aria-invalid={state.errors.ingredients ? true : undefined}
               aria-describedby={
@@ -202,12 +177,13 @@ export default function RecipeForm({
             {ingredients.length > 1 ? (
               <button
                 type="button"
+                aria-label={`Remove ingredient ${index + 1}`}
                 onClick={() =>
                   setIngredients((current) =>
                     current.filter((_, itemIndex) => itemIndex !== index),
                   )
                 }
-                className="rounded-lg border border-[#d8cfc2] px-3"
+                className="min-h-11 rounded-lg border border-control px-3"
               >
                 Remove
               </button>
@@ -217,7 +193,7 @@ export default function RecipeForm({
         <button
           type="button"
           onClick={() => setIngredients((current) => [...current, ""])}
-          className="text-sm font-semibold text-[#98432d]"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-dark"
         >
           Add ingredient
         </button>
@@ -239,11 +215,9 @@ export default function RecipeForm({
             <textarea
               name="instructions"
               value={instruction}
-              onChange={(event) =>
-                updateInstruction(index, event.target.value)
-              }
+              onChange={(event) => updateInstruction(index, event.target.value)}
               rows={2}
-              className="min-w-0 flex-1 resize-y rounded-lg border border-[#d8cfc2] px-4 py-3"
+              className="min-h-11 min-w-0 flex-1 resize-y rounded-lg border border-control bg-white px-4 py-3"
               aria-label={`Instruction ${index + 1}`}
               aria-invalid={state.errors.instructions ? true : undefined}
               aria-describedby={
@@ -253,12 +227,13 @@ export default function RecipeForm({
             {instructions.length > 1 ? (
               <button
                 type="button"
+                aria-label={`Remove instruction ${index + 1}`}
                 onClick={() =>
                   setInstructions((current) =>
                     current.filter((_, itemIndex) => itemIndex !== index),
                   )
                 }
-                className="rounded-lg border border-[#d8cfc2] px-3"
+                className="min-h-11 rounded-lg border border-control px-3"
               >
                 Remove
               </button>
@@ -268,7 +243,7 @@ export default function RecipeForm({
         <button
           type="button"
           onClick={() => setInstructions((current) => [...current, ""])}
-          className="text-sm font-semibold text-[#98432d]"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-dark"
         >
           Add instruction
         </button>
@@ -283,13 +258,9 @@ export default function RecipeForm({
         ) : null}
       </fieldset>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-full bg-[#bd593b] px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <SubmitButton disabled={pending}>
         {pending ? "Saving..." : "Save recipe"}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

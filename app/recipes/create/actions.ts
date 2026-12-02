@@ -1,30 +1,39 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createPublishedRecipe } from "@/lib/recipes";
+import { getCurrentUser } from "@/lib/authorization";
+import { createRecipeForCurrentUser } from "@/lib/recipes";
 import type { RecipeFormState } from "@/lib/types";
+
+function readFormString(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
 
 export async function createRecipe(
   _previousState: RecipeFormState,
   formData: FormData,
 ): Promise<RecipeFormState> {
-  const authorName = String(formData.get("authorName") ?? "").trim();
-  const name = String(formData.get("name") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-  const categoryId = String(formData.get("categoryId") ?? "").trim();
-  const cookingTimeText = String(formData.get("cookingTime") ?? "").trim();
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const name = readFormString(formData, "name");
+  const description = readFormString(formData, "description");
+  const categoryId = readFormString(formData, "categoryId");
+  const cookingTimeText = readFormString(formData, "cookingTime");
   const ingredients = formData
     .getAll("ingredients")
-    .map((value) => String(value).trim());
+    .map((value) => (typeof value === "string" ? value.trim() : ""));
   const instructions = formData
     .getAll("instructions")
-    .map((value) => String(value).trim());
+    .map((value) => (typeof value === "string" ? value.trim() : ""));
 
   const errors: Record<string, string> = {};
 
-  if (!authorName) {
-    errors.authorName = "Author name is required.";
-  }
   if (!name) {
     errors.name = "Recipe name is required.";
   }
@@ -64,7 +73,6 @@ export async function createRecipe(
   }
 
   const values = {
-    authorName,
     name,
     description,
     categoryId,
@@ -75,9 +83,10 @@ export async function createRecipe(
     return { values, errors };
   }
 
+  let status: "pending" | "published";
+
   try {
-    await createPublishedRecipe({
-      authorName,
+    status = await createRecipeForCurrentUser({
       name,
       description,
       categoryId,
@@ -86,21 +95,26 @@ export async function createRecipe(
       instructions,
     });
   } catch (error) {
-    const message =
+    if (
       error instanceof Error &&
       error.message === "The selected category is not available."
-        ? "The selected category is not available."
-        : "The recipe could not be saved. Please try again.";
+    ) {
+      return {
+        values,
+        errors: { categoryId: error.message },
+        message: error.message,
+      };
+    }
 
-    return {
-      values,
-      errors: error instanceof Error &&
-        error.message === "The selected category is not available."
-        ? { categoryId: message }
-        : {},
-      message,
-    };
+    throw error;
   }
 
-  redirect("/recipes");
+  revalidatePath("/recipes");
+  revalidatePath("/admin");
+
+  if (status === "pending") {
+    redirect("/recipes/create?submitted=pending");
+  }
+
+  redirect("/admin/recipes?created=1");
 }

@@ -1,7 +1,7 @@
 # GitHub Copilot Instructions
 
 ## Project Overview
-This is a Recipe Sharing Platform that allows visitors to discover, search, filter, and view published recipes. Registered users can submit recipes, which are published immediately. Only administrators can edit or delete recipes.
+This is a Recipe Sharing Platform that allows visitors to discover, search, filter, and view published recipes. Registered users can submit recipes for administrator review; only administrators can approve pending recipes for publication. Only administrators can edit or delete recipes.
 
 Follow the approved project specification in `specs/recipe-sharing-platform/spec.md`. Do not introduce features outside the agreed MVP scope.
 
@@ -40,7 +40,7 @@ A recipe contains:
 - Ordered ingredient entries.
 - Ordered instruction entries.
 - Positive whole-number cooking time in minutes.
-- Publication status; a successful new submission is published immediately.
+- Publication status: `pending` or `published`. User submissions start as `pending`; only an administrator can approve them for publication.
 
 Use TypeScript types or interfaces for structured recipe data.
 
@@ -82,7 +82,8 @@ There is currently no dedicated test script in `package.json`. Do not claim test
 The MVP includes registration and sign-in. Authentication establishes identity; authorization enforces the `user` and `admin` roles.
 
 - Anyone can browse published recipes without signing in.
-- A registered, signed-in user can submit recipes; each new recipe is published immediately and associated with its submitter.
+- A registered, signed-in user can submit recipes; each new user submission is `pending` and associated with its submitter.
+- Only an administrator can approve a pending recipe and change its status to `published`.
 - Regular users cannot edit or delete any recipe, including their own.
 - Only administrators can edit or delete recipes.
 

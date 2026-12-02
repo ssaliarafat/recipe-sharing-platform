@@ -1,4 +1,5 @@
-export type RecipeStatus = "draft" | "published";
+export type RecipeStatus = "pending" | "published";
+export type UserRole = "USER" | "ADMIN";
 
 export interface RecipeCategory {
   id: string;
@@ -8,11 +9,19 @@ export interface RecipeCategory {
 
 export interface RecipeFormState {
   values: {
-    authorName: string;
     name: string;
     description: string;
     categoryId: string;
     cookingTime: string;
+  };
+  errors: Record<string, string>;
+  message?: string;
+}
+
+export interface RegistrationFormState {
+  values: {
+    name: string;
+    email: string;
   };
   errors: Record<string, string>;
   message?: string;

@@ -15,7 +15,7 @@ export default function RecipeCard({
       <h2 className="text-xl font-bold tracking-tight text-[#28251f]">
         {name}
       </h2>
-      <p className="mt-3 leading-7 text-[#777168]">{description}</p>
+      <p className="mt-3 break-words leading-7 text-muted">{description}</p>
     </article>
   );
 }
