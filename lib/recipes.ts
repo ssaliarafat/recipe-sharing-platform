@@ -1,10 +1,6 @@
 import "server-only";
 import { getDatabase } from "@/lib/db";
-import type {
-  Recipe,
-  RecipeCategory,
-  RecipeStatus,
-} from "@/lib/types";
+import type { Recipe, RecipeCategory, RecipeStatus } from "@/lib/types";
 
 function readRecord(value: unknown): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -139,6 +135,62 @@ export async function getPublishedRecipes(): Promise<Recipe[]> {
 
   const rows: unknown[] = result;
   return rows.map(readRecipeRow);
+}
+export async function getPublishedRecipeById(
+  id: string,
+): Promise<Recipe | null> {
+  const isValidUUID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+  if (!isValidUUID) {
+    return null;
+  }
+
+  const sql = getDatabase();
+
+  const result: unknown = await sql`
+    SELECT
+      recipe.id::text AS id,
+      recipe.author_name AS "authorName",
+      recipe.name,
+      recipe.description,
+      category.id::text AS "categoryId",
+      category.name AS category,
+      ARRAY(
+        SELECT ingredient.ingredient_text
+        FROM recipe_ingredients AS ingredient
+        WHERE ingredient.recipe_id = recipe.id
+        ORDER BY ingredient.position
+      ) AS ingredients,
+      ARRAY(
+        SELECT instruction.instruction_text
+        FROM recipe_instructions AS instruction
+        WHERE instruction.recipe_id = recipe.id
+        ORDER BY instruction.position
+      ) AS instructions,
+      recipe.cooking_time_minutes AS "cookingTime",
+      recipe.status,
+      recipe.image_url AS "imageUrl",
+      recipe.created_at::text AS "createdAt",
+      recipe.updated_at::text AS "updatedAt"
+    FROM recipes AS recipe
+    INNER JOIN categories AS category
+      ON category.id = recipe.category_id
+    WHERE recipe.id = ${id}::uuid
+      AND recipe.status = 'published'
+  `;
+
+  if (!Array.isArray(result)) {
+    throw new Error("The database returned an invalid recipe.");
+  }
+
+  const rows: unknown[] = result;
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  return readRecipeRow(rows[0]);
 }
 
 export async function getRecipeCategories(): Promise<RecipeCategory[]> {
