@@ -3,11 +3,11 @@
 **Feature Branch**: `001-recipe-sharing-platform`  
 **Created**: 2026-11-07  
 **Status**: Draft  
-**Input**: User description: Build the initial release of Recipe Sharing Platform, a web application for discovering, sharing, and managing recipes. Anyone can browse published recipes without signing in. Users must register and sign in before submitting recipes; each new recipe is published immediately and associated with its submitting user. Regular users cannot edit or delete recipes. Only administrators can edit and delete recipes. The application distinguishes `user` and `admin` roles and uses authentication to identify users and authorization to enforce permissions. Ratings, comments, and saved recipes are outside this release.
+**Input**: User description: Build the initial release of Recipe Sharing Platform, a web application for discovering, sharing, and managing recipes. Anyone can browse published recipes without signing in. Users must register and sign in before submitting recipes; each new user submission is pending review and associated with its submitting user until an administrator approves it for publication. Regular users cannot edit or delete recipes or approve submissions. Only administrators can approve, edit, and delete recipes. The application distinguishes `user` and `admin` roles and uses authentication to identify users and authorization to enforce permissions. Ratings, comments, and saved recipes are outside this release.
 
 ## Summary
 
-Recipe Sharing Platform helps people who enjoy cooking, beginners seeking meal ideas, and people sharing cooking knowledge find usable recipes and contribute to a shared collection. The initial release covers public recipe discovery, registered-user recipe submission with immediate publication, and administrator-only recipe editing and deletion.
+Recipe Sharing Platform helps people who enjoy cooking, beginners seeking meal ideas, and people sharing cooking knowledge find usable recipes and contribute to a shared collection. The initial release covers public recipe discovery, registered-user recipe submission for administrator review, administrator approval and publication, and administrator-only recipe editing and deletion.
 
 **Purpose**: Make recipes easy to find and follow while giving authors a focused way to contribute and maintain recipes.
 
@@ -23,13 +23,13 @@ A visitor opens the recipe collection, browses available published recipes, and 
 
 **Why this priority**: Publicly useful recipes are the platform’s core value and the entry point for all visitors.
 
-**Independent Test**: Seed at least one published recipe and one draft. As a visitor, open the collection and the published recipe; verify the recipe’s description, ingredients, instructions, and cooking time are readable, and that the draft is not publicly visible.
+**Independent Test**: Seed at least one published recipe and one pending submission. As a visitor, open the collection and the published recipe; verify the recipe’s description, ingredients, instructions, and cooking time are readable, and that the pending submission is not publicly visible.
 
 **Acceptance Scenarios**:
 
-1. **Given** published recipes exist, **When** a visitor opens the recipe collection, **Then** the collection shows published recipes and does not expose drafts.
+1. **Given** published recipes and pending submissions exist, **When** a visitor opens the recipe collection, **Then** the collection shows published recipes and does not expose pending submissions.
 2. **Given** a published recipe is in the collection, **When** the visitor opens it, **Then** its description, ingredients, instructions, category, and cooking time in minutes are shown.
-3. **Given** a visitor opens a recipe that is missing or not published, **When** the recipe is requested, **Then** the visitor receives a clear unavailable result and no draft details.
+3. **Given** a visitor opens a recipe that is missing or not published, **When** the recipe is requested, **Then** the visitor receives a clear unavailable result and no pending recipe details.
 
 ### User Story 2 - Find recipes by name or category (Priority: P1)
 
@@ -48,19 +48,20 @@ A visitor searches recipe names and/or selects a category to narrow the publishe
 
 ### User Story 3 - Register, sign in, and submit a recipe (Priority: P1)
 
-Anyone can browse without an account. A person must register and sign in before submitting a recipe. A signed-in user submits recipe details, and the recipe is published immediately and associated with that user's account. Authentication identifies the user; authorization determines what the user may do.
+Anyone can browse without an account. A person must register and sign in before submitting a recipe. A signed-in `USER` submits recipe details, and the recipe is associated with that user's account and saved as `pending`. It is not publicly visible until an `ADMIN` approves it and changes its status to `published`. Authentication identifies the user; authorization determines what the user may do.
 
 **Why this priority**: The platform requires an end-to-end path for authors to contribute useful content.
 
-**Independent Test**: Browse published recipes while signed out. Register and sign in, submit a valid recipe, and verify it is associated with the submitting user and immediately available in public browsing and by direct detail view. Verify a signed-out visitor cannot submit a recipe.
+**Independent Test**: Browse published recipes while signed out. Register and sign in, submit a valid recipe, and verify it is associated with the submitting user, remains pending, and is not publicly visible. Have an administrator approve it, then verify it is published and available in public browsing and by direct detail view. Verify a signed-out visitor cannot submit a recipe.
 
 **Acceptance Scenarios**:
 
 1. **Given** a visitor is not signed in, **When** they browse the site, **Then** published recipes and their public details are available without signing in.
 2. **Given** a visitor is not signed in, **When** they attempt to submit a recipe, **Then** submission is denied and they are prompted to register or sign in.
-3. **Given** a user has registered and signed in and provides valid recipe details, **When** they submit the recipe, **Then** it is saved as published, associated with their account, and immediately available to visitors.
-4. **Given** required recipe details are missing or invalid, **When** the signed-in user submits the recipe, **Then** it is not created and clear field-level feedback identifies what must be corrected.
-5. **Given** some recipe details are valid and another required detail is invalid, **When** submission is rejected, **Then** the valid entered details remain available for correction and resubmission.
+3. **Given** a `USER` has registered and signed in and provides valid recipe details, **When** they submit the recipe, **Then** it is saved as pending, associated with their account, and unavailable to visitors.
+4. **Given** a pending submission exists, **When** an `ADMIN` approves it, **Then** its status becomes published and it becomes available to visitors; non-admin users cannot approve or publish it.
+5. **Given** required recipe details are missing or invalid, **When** the signed-in user submits the recipe, **Then** it is not created and clear field-level feedback identifies what must be corrected.
+6. **Given** some recipe details are valid and another required detail is invalid, **When** submission is rejected, **Then** the valid entered details remain available for correction and resubmission.
 
 ### User Story 4 - Allow administrators to edit and delete recipes (Priority: P1)
 
@@ -97,13 +98,13 @@ Visitors can view published recipes. Regular users cannot edit or delete recipes
 - **FR-002**: The system MUST allow visitors to search published recipe names using case-insensitive partial matching.
 - **FR-003**: The system MUST allow visitors to filter published recipes by category and combine the category filter with a name search.
 - **FR-004**: The system MUST provide a detail view for each published recipe containing its name, description, category, ingredients, instructions, and cooking time in minutes.
-- **FR-005**: The system MUST keep draft recipes and their details unavailable to public collection, search, category-filter, and detail views.
+- **FR-005**: The system MUST keep pending recipes and their details unavailable to public collection, search, category-filter, and detail views.
 - **FR-006**: The system MUST allow anyone to browse published recipes without signing in, and MUST require users to register and sign in before submitting a recipe.
 - **FR-007**: A recipe MUST include a non-blank author name, name, description, category, at least one non-blank ingredient, at least one non-blank instruction, and a positive whole-number cooking time in minutes before it can be saved.
 - **FR-008**: The system MUST provide clear, field-specific feedback when recipe details are missing or invalid and MUST preserve valid entered details when validation fails.
 - **FR-009**: The system MUST provide an administrator-only management view of recipes.
 - **FR-010**: The system MUST allow only administrators to edit any recipe in the collection.
-- **FR-011**: The system MUST publish a recipe immediately after a signed-in user successfully submits it; new submissions MUST NOT be saved as drafts.
+- **FR-011**: The system MUST save each new recipe submitted by a `USER` with `pending` status and MUST keep it unavailable publicly until an administrator approves it.
 - **FR-012**: The system MUST allow only administrators to delete recipes after explicit confirmation; a deleted recipe MUST no longer be publicly discoverable.
 - **FR-013**: The system MUST associate each recipe with the authenticated user who submitted it; any displayed author name is descriptive metadata and MUST NOT be used as proof of identity or authorization.
 - **FR-014**: The system MUST show a clear empty state when no published recipes match a visitor’s browse, search, or category criteria.
@@ -111,11 +112,12 @@ Visitors can view published recipes. Regular users cannot edit or delete recipes
 - **FR-016**: The system MUST distinguish the `user` and `admin` roles and assign each authenticated account an authorized role.
 - **FR-017**: The system MUST use authentication to establish the signed-in user's identity and authorization to enforce role-based permissions; identifying a user MUST NOT by itself grant administrator permissions.
 - **FR-018**: The initial release MUST include registration, sign-in, public recipe browsing, authenticated recipe submission, and administrator-only recipe editing and deletion. Ratings, comments, and saved recipes are outside the release.
+- **FR-019**: The system MUST allow only an `ADMIN` to approve a pending recipe and change its status to `published`.
 
 ### Key Entities
 
 - **User**: A registered account with an authenticated identity and one of the roles `user` or `admin`. Authentication establishes identity; authorization applies the permissions of that role.
-- **Recipe**: A cooking item associated with the user who submitted it, with a display author name, name, description, category, ordered ingredient entries, ordered instruction entries, positive whole-number cooking time in minutes, and publication status. A successfully submitted recipe is published immediately. Its author name is descriptive metadata, not an identity credential.
+- **Recipe**: A cooking item associated with the user who submitted it, with a display author name, name, description, category, ordered ingredient entries, ordered instruction entries, positive whole-number cooking time in minutes, and publication status of `pending` or `published`. A user submission starts as pending; only an administrator can approve it for publication. Its author name is descriptive metadata, not an identity credential.
 - **Recipe category**: A classification assigned to a recipe and used to filter public recipes. The initial release does not prescribe a fixed category taxonomy.
 
 ### Conceptual API Endpoint Outline *(interface outline; not an implementation requirement)*
@@ -123,10 +125,10 @@ Visitors can view published recipes. Regular users cannot edit or delete recipes
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/recipes` | Browse published recipes; optional `search` and `category` criteria can be combined. |
-| GET | `/recipes/{recipeId}` | View a published recipe’s details; drafts and deleted recipes are unavailable to visitors. |
+| GET | `/recipes/{recipeId}` | View a published recipe’s details; pending and deleted recipes are unavailable to visitors. |
 | POST | `/auth/register` | Register a user account. |
 | POST | `/auth/login` | Sign in and establish the user's authenticated identity. |
-| POST | `/recipes` | Create and immediately publish a recipe associated with the signed-in user. |
+| POST | `/recipes` | Create a pending recipe associated with the signed-in user; an administrator must approve it before publication. |
 | GET | `/recipes/manage` | View and manage recipes; administrator access required. |
 | GET | `/recipes/{recipeId}/manage` | View a recipe in the management interface; administrator access required. |
 | PATCH | `/recipes/{recipeId}` | Edit a recipe; administrator access required. |
@@ -135,7 +137,7 @@ Visitors can view published recipes. Regular users cannot edit or delete recipes
 ### Assumptions and Unresolved Items
 
 - Public browsing is available without an account; recipe submission requires registration and sign-in.
-- Successful recipe submission creates a published recipe immediately. There is no draft review or separate publish step in this release.
+- Successful user submission creates a pending recipe. An administrator reviews and approves it before it becomes public. The only recipe statuses are `pending` and `published`.
 - Each recipe has one category, selected from categories available to the author; defining or administering a fixed category list is outside the stated scope.
 - Each recipe is associated with its submitting user. The displayed author name remains descriptive metadata and does not establish identity or permissions.
 - Regular users may submit recipes but cannot edit or delete any recipe. Administrators may edit or delete any recipe.
@@ -147,7 +149,7 @@ Visitors can view published recipes. Regular users cannot edit or delete recipes
 ### Measurable Outcomes
 
 - **SC-001**: At least 90% of test visitors can find and open a published recipe matching a provided name and category within two minutes.
-- **SC-002**: At least 90% of test users can register, sign in, submit a valid recipe, and find it in public browsing within five minutes without assistance.
+- **SC-002**: At least 90% of test users can register, sign in, submit a valid recipe, and verify it is pending and private; after administrator approval, they can find it in public browsing within five minutes without assistance.
 - **SC-003**: In validation tests, 100% of recipes missing a required field or containing an invalid cooking time are rejected with feedback identifying the field to correct.
-- **SC-004**: In access-control tests, 100% of recipe submissions by signed-out visitors and edit/delete attempts by regular users are denied; administrators can edit and delete recipes, and newly submitted recipes are immediately published.
+- **SC-004**: In access-control tests, 100% of recipe submissions by signed-out visitors, approval attempts by regular users, and edit/delete attempts by regular users are denied; administrators can approve pending recipes and edit or delete any recipe.
 - **SC-005**: After an administrator successfully edits or deletes a recipe, 100% of subsequent views and collection results reflect the saved state; deleted recipes do not appear in public results.

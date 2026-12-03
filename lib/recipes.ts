@@ -1,5 +1,10 @@
 import "server-only";
 import { getDatabase } from "@/lib/db";
+import {
+  requireAdminPageAccess,
+  requireAdminUser,
+  requireCurrentUser,
+} from "@/lib/authorization";
 import type { Recipe, RecipeCategory, RecipeStatus } from "@/lib/types";
 
 function readRecord(value: unknown): Record<string, unknown> {
@@ -45,7 +50,7 @@ function readStringArray(
 }
 
 function readRecipeStatus(value: unknown): RecipeStatus {
-  if (value === "draft" || value === "published") {
+  if (value === "pending" || value === "published") {
     return value;
   }
 
@@ -211,15 +216,180 @@ export async function getRecipeCategories(): Promise<RecipeCategory[]> {
   return (result as unknown[]).map(readRecipeCategory);
 }
 
-export async function createPublishedRecipe(input: {
-  authorName: string;
+function readRecipeRows(result: unknown, message: string): Recipe[] {
+  if (!Array.isArray(result)) {
+    throw new Error(message);
+  }
+
+  const rows: unknown[] = result;
+  return rows.map(readRecipeRow);
+}
+
+const isUuid = (value: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+
+function isRecipeStatus(value: unknown): value is RecipeStatus {
+  return value === "pending" || value === "published";
+}
+
+function validateRecipeInput(input: {
   name: string;
   description: string;
   categoryId: string;
   cookingTime: number;
   ingredients: string[];
   instructions: string[];
-}): Promise<void> {
+}): void {
+  if (!input.name.trim() || !input.description.trim()) {
+    throw new Error("Recipe name and description are required.");
+  }
+  if (!isUuid(input.categoryId)) {
+    throw new Error("The selected category is not available.");
+  }
+  if (!Number.isSafeInteger(input.cookingTime) || input.cookingTime <= 0) {
+    throw new Error("Cooking time must be a positive whole number.");
+  }
+  if ("status" in input && !isRecipeStatus(input.status)) {
+    throw new Error("Invalid recipe status.");
+  }
+  if (
+    input.ingredients.length === 0 ||
+    input.ingredients.some((item) => !item.trim()) ||
+    input.instructions.length === 0 ||
+    input.instructions.some((item) => !item.trim())
+  ) {
+    throw new Error("Recipes require ingredients and instructions.");
+  }
+}
+
+export async function getAllRecipesForAdmin(): Promise<Recipe[]> {
+  await requireAdminPageAccess();
+  const sql = getDatabase();
+  const result: unknown = await sql`
+    SELECT
+      recipe.id::text AS id,
+      recipe.author_name AS "authorName",
+      recipe.name,
+      recipe.description,
+      category.id::text AS "categoryId",
+      category.name AS category,
+      ARRAY(
+        SELECT ingredient.ingredient_text
+        FROM recipe_ingredients AS ingredient
+        WHERE ingredient.recipe_id = recipe.id
+        ORDER BY ingredient.position
+      ) AS ingredients,
+      ARRAY(
+        SELECT instruction.instruction_text
+        FROM recipe_instructions AS instruction
+        WHERE instruction.recipe_id = recipe.id
+        ORDER BY instruction.position
+      ) AS instructions,
+      recipe.cooking_time_minutes AS "cookingTime",
+      recipe.status,
+      recipe.image_url AS "imageUrl",
+      recipe.created_at::text AS "createdAt",
+      recipe.updated_at::text AS "updatedAt"
+    FROM recipes AS recipe
+    INNER JOIN categories AS category ON category.id = recipe.category_id
+    ORDER BY recipe.created_at DESC, recipe.id
+  `;
+
+  return readRecipeRows(result, "The database returned invalid recipes.");
+}
+
+export async function getPendingRecipesForAdmin(): Promise<Recipe[]> {
+  await requireAdminPageAccess();
+  const sql = getDatabase();
+  const result: unknown = await sql`
+    SELECT
+      recipe.id::text AS id,
+      recipe.author_name AS "authorName",
+      recipe.name,
+      recipe.description,
+      category.id::text AS "categoryId",
+      category.name AS category,
+      ARRAY(
+        SELECT ingredient.ingredient_text
+        FROM recipe_ingredients AS ingredient
+        WHERE ingredient.recipe_id = recipe.id
+        ORDER BY ingredient.position
+      ) AS ingredients,
+      ARRAY(
+        SELECT instruction.instruction_text
+        FROM recipe_instructions AS instruction
+        WHERE instruction.recipe_id = recipe.id
+        ORDER BY instruction.position
+      ) AS instructions,
+      recipe.cooking_time_minutes AS "cookingTime",
+      recipe.status,
+      recipe.image_url AS "imageUrl",
+      recipe.created_at::text AS "createdAt",
+      recipe.updated_at::text AS "updatedAt"
+    FROM recipes AS recipe
+    INNER JOIN categories AS category ON category.id = recipe.category_id
+    WHERE recipe.status = 'pending'
+    ORDER BY recipe.created_at, recipe.id
+  `;
+
+  return readRecipeRows(result, "The database returned invalid submissions.");
+}
+
+export async function getRecipeForAdmin(id: string): Promise<Recipe | null> {
+  await requireAdminPageAccess();
+
+  if (!isUuid(id)) {
+    return null;
+  }
+
+  const sql = getDatabase();
+  const result: unknown = await sql`
+    SELECT
+      recipe.id::text AS id,
+      recipe.author_name AS "authorName",
+      recipe.name,
+      recipe.description,
+      category.id::text AS "categoryId",
+      category.name AS category,
+      ARRAY(
+        SELECT ingredient.ingredient_text
+        FROM recipe_ingredients AS ingredient
+        WHERE ingredient.recipe_id = recipe.id
+        ORDER BY ingredient.position
+      ) AS ingredients,
+      ARRAY(
+        SELECT instruction.instruction_text
+        FROM recipe_instructions AS instruction
+        WHERE instruction.recipe_id = recipe.id
+        ORDER BY instruction.position
+      ) AS instructions,
+      recipe.cooking_time_minutes AS "cookingTime",
+      recipe.status,
+      recipe.image_url AS "imageUrl",
+      recipe.created_at::text AS "createdAt",
+      recipe.updated_at::text AS "updatedAt"
+    FROM recipes AS recipe
+    INNER JOIN categories AS category ON category.id = recipe.category_id
+    WHERE recipe.id = ${id}::uuid
+  `;
+  const recipes = readRecipeRows(
+    result,
+    "The database returned an invalid recipe.",
+  );
+  return recipes[0] ?? null;
+}
+
+export async function createRecipeForCurrentUser(input: {
+  name: string;
+  description: string;
+  categoryId: string;
+  cookingTime: number;
+  ingredients: string[];
+  instructions: string[];
+}): Promise<"pending" | "published"> {
+  const user = await requireCurrentUser();
+  validateRecipeInput(input);
+
   const sql = getDatabase();
   const categoryResult: unknown = await sql`
     SELECT id
@@ -231,6 +401,9 @@ export async function createPublishedRecipe(input: {
     throw new Error("The selected category is not available.");
   }
 
+  const authorName = user.name.trim() || user.email;
+  const status = user.role === "ADMIN" ? "published" : "pending";
+
   await sql.transaction((txn) => [
     txn`
       WITH inserted_recipe AS (
@@ -240,15 +413,17 @@ export async function createPublishedRecipe(input: {
           description,
           category_id,
           cooking_time_minutes,
-          status
+          status,
+          submitted_by_user_id
         )
         VALUES (
-          ${input.authorName},
+          ${authorName},
           ${input.name},
           ${input.description},
           ${input.categoryId}::uuid,
           ${input.cookingTime},
-          'published'
+          ${status},
+          ${user.id}::uuid
         )
         RETURNING id
       ),
@@ -286,4 +461,130 @@ export async function createPublishedRecipe(input: {
       FROM inserted_recipe
     `,
   ]);
+
+  return status;
+}
+
+export async function updateRecipeAsAdmin(
+  id: string,
+  input: {
+    authorName: string;
+    name: string;
+    description: string;
+    categoryId: string;
+    cookingTime: number;
+    ingredients: string[];
+    instructions: string[];
+    status: RecipeStatus;
+  },
+): Promise<boolean> {
+  await requireAdminUser();
+  validateRecipeInput(input);
+
+  if (!isUuid(id) || !input.authorName.trim()) {
+    throw new Error("Invalid recipe data.");
+  }
+
+  const sql = getDatabase();
+  const categoryResult: unknown = await sql`
+    SELECT id
+    FROM categories
+    WHERE id = ${input.categoryId}::uuid
+  `;
+
+  if (!Array.isArray(categoryResult) || categoryResult.length !== 1) {
+    throw new Error("The selected category is not available.");
+  }
+
+  const recipeResult: unknown = await sql`
+    SELECT id
+    FROM recipes
+    WHERE id = ${id}::uuid
+  `;
+
+  if (!Array.isArray(recipeResult) || recipeResult.length !== 1) {
+    return false;
+  }
+
+  await sql.transaction((txn) => [
+    txn`
+      UPDATE recipes
+      SET
+        author_name = ${input.authorName.trim()},
+        name = ${input.name.trim()},
+        description = ${input.description.trim()},
+        category_id = ${input.categoryId}::uuid,
+        cooking_time_minutes = ${input.cookingTime},
+        status = ${input.status}
+      WHERE id = ${id}::uuid
+    `,
+    txn`DELETE FROM recipe_ingredients WHERE recipe_id = ${id}::uuid`,
+    txn`
+      INSERT INTO recipe_ingredients (recipe_id, ingredient_text, position)
+      SELECT
+        ${id}::uuid,
+        ingredient.text,
+        CAST(ingredient.position AS INTEGER)
+      FROM UNNEST(${input.ingredients}::text[])
+        WITH ORDINALITY AS ingredient(text, position)
+    `,
+    txn`DELETE FROM recipe_instructions WHERE recipe_id = ${id}::uuid`,
+    txn`
+      INSERT INTO recipe_instructions (recipe_id, instruction_text, position)
+      SELECT
+        ${id}::uuid,
+        instruction.text,
+        CAST(instruction.position AS INTEGER)
+      FROM UNNEST(${input.instructions}::text[])
+        WITH ORDINALITY AS instruction(text, position)
+    `,
+  ]);
+
+  return true;
+}
+
+export async function approvePendingRecipeAsAdmin(
+  id: string,
+): Promise<boolean> {
+  await requireAdminUser();
+
+  if (!isUuid(id)) {
+    return false;
+  }
+
+  const sql = getDatabase();
+  const result: unknown = await sql`
+    UPDATE recipes
+    SET status = 'published'
+    WHERE id = ${id}::uuid
+      AND status = 'pending'
+    RETURNING id
+  `;
+
+  if (!Array.isArray(result)) {
+    throw new Error("The database returned an invalid approval result.");
+  }
+
+  return result.length === 1;
+}
+
+export async function deleteRecipeAsAdmin(id: string): Promise<boolean> {
+  await requireAdminUser();
+
+  if (!isUuid(id)) {
+    return false;
+  }
+
+  const sql = getDatabase();
+  const result: unknown = await sql`
+    DELETE FROM recipes
+    WHERE id = ${id}::uuid
+    RETURNING id
+  `;
+
+  if (!Array.isArray(result)) {
+    throw new Error("The database returned an invalid deletion result.");
+  }
+
+  return result.length === 1;
 }

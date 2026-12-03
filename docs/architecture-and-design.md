@@ -9,7 +9,7 @@
 
 ## 1. Project Overview
 
-The Recipe Sharing Platform allows anyone to discover, browse, search and filter published recipes. Users register and sign in before submitting recipes, which are published immediately. Only administrators can edit or delete recipes.
+The Recipe Sharing Platform allows anyone to discover, browse, search and filter published recipes. Users register and sign in before submitting recipes for administrator review. User submissions remain pending until an administrator approves them for publication. Only administrators can edit or delete recipes.
 
 The application will prioritize simplicity, accessibility, maintainability and a consistent user experience.
 
@@ -63,7 +63,7 @@ Fields:
 - `submitted_by_user_id`: Foreign key referencing the submitting User
 - `category_id`: Foreign key referencing Category
 - `cooking_time_minutes`: Estimated preparation and cooking time
-- `status`: Draft or published
+- `status`: `pending` or `published`; user submissions start pending and require administrator approval before publication.
 - `created_at`: Creation timestamp
 - `updated_at`: Last update timestamp
 
@@ -107,7 +107,7 @@ Deleting a recipe should also remove its associated ingredients and instructions
 | `/recipes/[id]` | Recipe details |
 | `/register` | Register a user account |
 | `/login` | Sign in |
-| `/recipes/create` | Submit a recipe (signed-in users; published immediately) |
+| `/recipes/create` | Submit a recipe (signed-in users; pending administrator review) |
 | `/recipes/manage` | Manage recipes (administrators only) |
 | `/recipes/[id]/edit` | Edit a recipe (administrators only) |
 
@@ -173,12 +173,13 @@ The first release will include:
 1. Displaying the recipe collection.
 2. Viewing individual recipe details.
 3. User registration and sign-in.
-4. Submitting recipes for signed-in users, with immediate publication and submitter association.
-5. Validating recipe forms.
-6. Searching recipes.
-7. Filtering recipes by category.
-8. Editing and deleting recipes for administrators only.
-9. Shared navigation and responsive layouts.
+4. Submitting recipes for signed-in users, with pending administrator review and submitter association.
+5. Reviewing pending submissions and approving them for publication.
+6. Validating recipe forms.
+7. Searching recipes.
+8. Filtering recipes by category.
+9. Editing and deleting recipes for administrators only.
+10. Shared navigation and responsive layouts.
 
 The following features are outside the initial MVP:
 
