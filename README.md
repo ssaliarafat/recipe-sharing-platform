@@ -91,8 +91,9 @@ The application does not run migrations automatically and the repository does no
 2. `db/migrations/0002_seed_recipe_categories.sql` — inserts the initial categories.
 3. `db/migrations/0003_create_users.sql` — creates user accounts, roles, password hashes, and timestamps.
 4. `db/migrations/0004_add_recipe_ownership_and_pending_status.sql` — adds the submitting-user reference, maps legacy draft rows to `pending`, and sets the final status constraint to `pending` or `published`.
+5. `db/migrations/0005_seed_sample_recipes.sql` — optionally inserts eight published demonstration recipes across the existing categories.
 
-For a fresh database, apply all four in order. For an existing database, first establish which migrations have already been applied and run only the remaining files, in order; these scripts are not intended to be rerun. In particular, an installation that already has migrations 0001 and 0002 should apply 0003 and then 0004.
+For a fresh database, apply migrations 0001 through 0004 in order. Apply migration 0005 afterward only if you want the sample recipes for a demonstration. For an existing database, first establish which migrations have already been applied and run only the remaining required migrations, in order, then optionally apply migration 0005. Do not rerun migrations 0001 through 0004; migration 0005 is idempotent and can be safely applied again. In particular, an installation that already has migrations 0001 and 0002 should apply 0003 and then 0004.
 
 Migration 0004 preserves recipe rows: any legacy `draft` status is changed in-place to `pending`, while existing `published` recipes remain `published`. It sets the status default to `pending` and the final database constraint permits only `pending` and `published`. Keep a record of applied migrations and back up important data before changing a production database.
 
