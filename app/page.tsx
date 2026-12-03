@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 const highlights = [
@@ -33,7 +34,7 @@ export default function Home() {
         className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16"
       >
         <div className="max-w-2xl">
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#e8d8cb] bg-[#f4e9df] px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#98432d]">
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#e8d8cb] bg-[#f4e9df] px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-accent-dark">
             <span className="h-2 w-2 rounded-full bg-accent" />A little
             inspiration for your kitchen
           </p>
@@ -67,7 +68,7 @@ export default function Home() {
 
             <a
               href="#discover"
-              className="inline-flex min-h-13 items-center justify-center rounded-full px-5 py-3.5 text-sm font-semibold text-[#514b43] transition-colors hover:text-accent-dark"
+              className="inline-flex min-h-13 items-center justify-center rounded-full px-5 py-3.5 text-sm font-semibold text-muted transition-colors hover:text-accent-dark"
             >
               Discover RecipeShare
             </a>
@@ -96,66 +97,16 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Decorative food illustration */}
         <div className="relative mx-auto w-full max-w-xl">
-          <div className="absolute -right-4 -top-5 h-28 w-28 rounded-full bg-[#e9c6a9]/50 blur-2xl" />
-          <div className="absolute -bottom-5 -left-5 h-36 w-36 rounded-full bg-[#d8d9b9]/60 blur-2xl" />
-
-          <div className="relative overflow-hidden rounded-[2rem] bg-[#e9dfd0] p-5 sm:p-8">
-            <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/40" />
-            <div className="absolute -bottom-20 -left-12 h-64 w-64 rounded-full border border-white/40" />
-
-            <div className="relative flex items-center justify-between">
-              <span className="rounded-full bg-white/70 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#765c49]">
-                Made with love
-              </span>
-              <span className="text-2xl text-accent" aria-hidden="true">
-                ✳
-              </span>
-            </div>
-
-            <div className="relative flex min-h-[300px] items-center justify-center sm:min-h-[370px]">
-              <div className="absolute h-64 w-64 rounded-full bg-[#f9f5ee] shadow-[0_20px_50px_rgba(80,55,35,0.12)] sm:h-80 sm:w-80" />
-              <div className="absolute h-56 w-56 rounded-full border-[10px] border-[#fffdf9] bg-[#e7cda9] shadow-inner sm:h-72 sm:w-72 sm:border-[12px]" />
-
-              <div className="relative z-10 flex h-48 w-48 rotate-[-8deg] items-center justify-center rounded-full bg-[#f4e5c8] text-[105px] shadow-inner sm:h-64 sm:w-64 sm:text-[140px]">
-                <span aria-hidden="true">🥗</span>
-              </div>
-
-              <span
-                aria-hidden="true"
-                className="absolute left-3 top-10 rotate-[-12deg] text-4xl sm:left-8 sm:top-12 sm:text-5xl"
-              >
-                🍋
-              </span>
-              <span
-                aria-hidden="true"
-                className="absolute bottom-8 right-3 rotate-12 text-4xl sm:bottom-10 sm:right-8 sm:text-5xl"
-              >
-                🌿
-              </span>
-              <span
-                aria-hidden="true"
-                className="absolute right-5 top-8 text-2xl text-accent sm:right-12"
-              >
-                ✦
-              </span>
-            </div>
-
-            <div className="relative flex items-center justify-between rounded-2xl bg-white/75 px-5 py-4 backdrop-blur-sm">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  The joy of cooking
-                </p>
-                <p className="mt-1 text-lg font-bold tracking-tight text-[#28251f]">
-                  Something delicious awaits.
-                </p>
-              </div>
-              <span className="text-3xl" aria-hidden="true">
-                🍽️
-              </span>
-            </div>
-          </div>
+          <Image
+            src="/hero.jpg"
+            alt="A breakfast table with waffles, oatmeal, fruit, tea, and fresh herbs."
+            width={1280}
+            height={948}
+            sizes="(min-width: 1280px) 576px, (min-width: 1024px) 50vw, 100vw"
+            preload
+            className="h-auto w-full rounded-[2rem]"
+          />
         </div>
       </section>
 
@@ -216,7 +167,7 @@ export default function Home() {
         <div className="absolute -bottom-24 -right-12 h-64 w-64 rounded-full bg-[#d4a66c]/15 blur-3xl" />
 
         <div className="relative mx-auto max-w-2xl">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#e6a58e]">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#f2bca8]">
             Your next favorite dish is waiting
           </p>
 
@@ -231,7 +182,7 @@ export default function Home() {
 
           <Link
             href="/recipes"
-            className="mt-8 inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-[#e6a58e] px-7 py-3.5 text-sm font-bold text-[#302c26] transition-all hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            className="mt-8 inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-[#f2bca8] px-7 py-3.5 text-sm font-bold text-[#302c26] transition-all hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             Browse recipes
             <span aria-hidden="true">→</span>

@@ -66,7 +66,7 @@ export default function RecipeForm({
           aria-describedby={state.errors.name ? "name-error" : undefined}
         />
         {state.errors.name ? (
-          <p id="name-error" role="alert" className="text-sm text-red-700">
+          <p id="name-error" role="alert" className="text-sm text-red-800">
             {state.errors.name}
           </p>
         ) : null}
@@ -89,7 +89,7 @@ export default function RecipeForm({
           <p
             id="description-error"
             role="alert"
-            className="text-sm text-red-700"
+            className="text-sm text-red-800"
           >
             {state.errors.description}
           </p>
@@ -120,7 +120,7 @@ export default function RecipeForm({
             <p
               id="categoryId-error"
               role="alert"
-              className="text-sm text-red-700"
+              className="text-sm text-red-800"
             >
               {state.errors.categoryId}
             </p>
@@ -151,7 +151,7 @@ export default function RecipeForm({
             <p
               id="cookingTime-error"
               role="alert"
-              className="text-sm text-red-700"
+              className="text-sm text-red-800"
             >
               {state.errors.cookingTime}
             </p>
@@ -201,7 +201,7 @@ export default function RecipeForm({
           <p
             id="ingredients-error"
             role="alert"
-            className="text-sm text-red-700"
+            className="text-sm text-red-800"
           >
             {state.errors.ingredients}
           </p>
@@ -251,7 +251,7 @@ export default function RecipeForm({
           <p
             id="instructions-error"
             role="alert"
-            className="text-sm text-red-700"
+            className="text-sm text-red-800"
           >
             {state.errors.instructions}
           </p>

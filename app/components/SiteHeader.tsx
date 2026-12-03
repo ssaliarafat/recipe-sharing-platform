@@ -26,7 +26,7 @@ export default function SiteHeader() {
             <li>
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-[#514b43] transition-colors hover:text-accent-dark"
+                className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-accent-dark"
               >
                 Home
               </Link>
@@ -46,7 +46,7 @@ export default function SiteHeader() {
             <li>
               <Link
                 href="/recipes/create"
-                className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-[#514b43] transition-colors hover:text-accent-dark"
+                className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-accent-dark"
               >
                 Create recipe
               </Link>
@@ -73,7 +73,7 @@ async function SessionControls() {
         <li>
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-[#514b43] transition-colors hover:text-accent-dark"
+            className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-accent-dark"
           >
             Sign in
           </Link>
@@ -81,7 +81,7 @@ async function SessionControls() {
         <li>
           <Link
             href="/register"
-            className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-[#514b43] transition-colors hover:text-accent-dark"
+            className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-accent-dark"
           >
             Register
           </Link>
@@ -103,7 +103,7 @@ async function SessionControls() {
         </li>
       ) : null}
       <li className="flex items-center gap-2">
-        <span className="hidden text-sm font-medium text-[#514b43] sm:inline">
+        <span className="hidden text-sm font-medium text-muted sm:inline">
           {session.user.name ?? session.user.email}
         </span>
         <form
@@ -114,7 +114,7 @@ async function SessionControls() {
         >
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-[#514b43] transition-colors hover:text-accent-dark"
+            className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-accent-dark"
           >
             Sign out
           </button>

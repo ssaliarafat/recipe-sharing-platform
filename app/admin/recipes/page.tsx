@@ -48,7 +48,7 @@ export default async function AdminRecipesPage({
               className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#eae3d9] bg-white p-5"
             >
               <div className="min-w-0 break-words">
-                <p className="text-sm font-semibold uppercase text-[#98432d]">
+                <p className="text-sm font-semibold uppercase text-accent-dark">
                   {recipe.status} · {recipe.category}
                 </p>
                 <h2 className="mt-1 text-xl font-bold">{recipe.name}</h2>
@@ -69,7 +69,7 @@ export default async function AdminRecipesPage({
                   <button
                     type="submit"
                     aria-label={`Delete ${recipe.name}`}
-                    className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold text-red-700"
+                    className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold text-red-800"
                   >
                     Delete
                   </button>

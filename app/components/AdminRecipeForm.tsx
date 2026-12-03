@@ -104,13 +104,11 @@ export default function AdminRecipeForm({
           defaultValue={recipe.status}
           className="min-h-11 w-full rounded-lg border border-control bg-white px-4 py-3 font-normal"
         >
-          {(["pending", "published"] satisfies RecipeStatus[]).map(
-            (status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ),
-          )}
+          {(["pending", "published"] satisfies RecipeStatus[]).map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
         </select>
       </FormField>
 

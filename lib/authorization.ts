@@ -1,6 +1,7 @@
 import "server-only";
 import { auth } from "@/auth";
 import { getDatabase } from "@/lib/db";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { UserRole } from "@/lib/types";
@@ -28,46 +29,48 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   };
 }
 
-export async function getCurrentUserFromDatabase(): Promise<CurrentUser | null> {
-  const user = await getCurrentUser();
+export const getCurrentUserFromDatabase = cache(
+  async (): Promise<CurrentUser | null> => {
+    const user = await getCurrentUser();
 
-  if (
-    !user ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      user.id,
-    )
-  ) {
-    return null;
-  }
+    if (
+      !user ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        user.id,
+      )
+    ) {
+      return null;
+    }
 
-  const sql = getDatabase();
-  const result: unknown = await sql`
+    const sql = getDatabase();
+    const result: unknown = await sql`
     SELECT role
     FROM users
     WHERE id = ${user.id}::uuid
   `;
 
-  if (!Array.isArray(result)) {
-    throw new Error("The database returned an invalid authorization result.");
-  }
+    if (!Array.isArray(result)) {
+      throw new Error("The database returned an invalid authorization result.");
+    }
 
-  if (result.length === 0) {
-    return null;
-  }
+    if (result.length === 0) {
+      return null;
+    }
 
-  const row: unknown = result[0];
-  if (
-    typeof row !== "object" ||
-    row === null ||
-    Array.isArray(row) ||
-    !("role" in row) ||
-    (row.role !== "USER" && row.role !== "ADMIN")
-  ) {
-    throw new Error("The database returned an invalid user role.");
-  }
+    const row: unknown = result[0];
+    if (
+      typeof row !== "object" ||
+      row === null ||
+      Array.isArray(row) ||
+      !("role" in row) ||
+      (row.role !== "USER" && row.role !== "ADMIN")
+    ) {
+      throw new Error("The database returned an invalid user role.");
+    }
 
-  return { ...user, role: row.role };
-}
+    return { ...user, role: row.role };
+  },
+);
 
 export async function requireCurrentUser(): Promise<CurrentUser> {
   const user = await getCurrentUserFromDatabase();

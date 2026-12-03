@@ -7,9 +7,9 @@ type FeedbackMessageProps = {
 };
 
 const toneStyles = {
-  error: "border border-red-200 bg-red-50 text-red-700",
+  error: "border border-red-200 bg-red-50 text-red-800",
   success: "bg-white text-green-800",
-  info: "bg-white text-[#514b43]",
+  info: "bg-white text-muted",
 } satisfies Record<FeedbackMessageProps["tone"], string>;
 
 export default function FeedbackMessage({

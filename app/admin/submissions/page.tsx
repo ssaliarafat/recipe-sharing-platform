@@ -50,7 +50,7 @@ export default async function AdminSubmissionsPage({
               key={recipe.id}
               className="break-words rounded-2xl border border-[#eae3d9] bg-white p-6 shadow-sm"
             >
-              <p className="text-sm font-semibold text-[#98432d]">
+              <p className="text-sm font-semibold text-accent-dark">
                 {recipe.category} · Submitted by {recipe.authorName}
               </p>
               <h2 className="mt-2 text-2xl font-bold">{recipe.name}</h2>
@@ -104,7 +104,7 @@ export default async function AdminSubmissionsPage({
                   <button
                     type="submit"
                     aria-label={`Delete submission ${recipe.name}`}
-                    className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold text-red-700"
+                    className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold text-red-800"
                   >
                     Delete submission
                   </button>

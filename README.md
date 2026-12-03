@@ -111,29 +111,29 @@ Replace the example address with the registered account's email. Confirm exactly
 
 ## Application pages
 
-| Page | Purpose and access |
-|---|---|
-| `/` | Public landing page |
-| `/recipes` | Public published-recipe collection with name search and category filtering |
-| `/recipes/[id]` | Details for a published recipe; unavailable recipes use the not-found state |
-| `/register` | Public account registration; authenticated users are redirected away |
-| `/login` | Public sign-in; authenticated users are redirected away |
-| `/recipes/create` | Recipe submission for signed-in users; visitors are redirected to sign in |
-| `/admin` | Administrator dashboard |
-| `/admin/submissions` | Administrator review of pending submissions |
-| `/admin/recipes` | Administrator recipe management |
-| `/admin/recipes/[id]/edit` | Administrator recipe editing |
-| `/admin/categories` | Administrator category management |
+| Page                       | Purpose and access                                                          |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `/`                        | Public landing page                                                         |
+| `/recipes`                 | Public published-recipe collection with name search and category filtering  |
+| `/recipes/[id]`            | Details for a published recipe; unavailable recipes use the not-found state |
+| `/register`                | Public account registration; authenticated users are redirected away        |
+| `/login`                   | Public sign-in; authenticated users are redirected away                     |
+| `/recipes/create`          | Recipe submission for signed-in users; visitors are redirected to sign in   |
+| `/admin`                   | Administrator dashboard                                                     |
+| `/admin/submissions`       | Administrator review of pending submissions                                 |
+| `/admin/recipes`           | Administrator recipe management                                             |
+| `/admin/recipes/[id]/edit` | Administrator recipe editing                                                |
+| `/admin/categories`        | Administrator category management                                           |
 
 Recipe and category writes are implemented with server-side actions, not REST API routes. They enforce authorization on the server.
 
 ## API routes
 
-| Route and method | Purpose | Response | Authorization |
-|---|---|---|---|
-| `GET /api/categories` | Loads categories for the public recipe filter. | `200` JSON: `{ "categories": [{ "id": "...", "name": "...", "slug": "..." }] }`. On failure, returns `500` JSON: `{ "error": "Unable to load recipe categories." }`. | Public, read-only. |
-| `GET /api/auth/[...nextauth]` | Auth.js-managed authentication/session protocol handler. | Auth.js protocol response, varying by operation; this is not a custom application JSON API. | Public protocol endpoint; Auth.js handles the authentication flow. |
-| `POST /api/auth/[...nextauth]` | Auth.js-managed sign-in and authentication callback handler, including Credentials sign-in. | Auth.js protocol response, varying by operation. | Public protocol endpoint; credentials are validated by the server. |
+| Route and method               | Purpose                                                                                     | Response                                                                                                                                                             | Authorization                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `GET /api/categories`          | Loads categories for the public recipe filter.                                              | `200` JSON: `{ "categories": [{ "id": "...", "name": "...", "slug": "..." }] }`. On failure, returns `500` JSON: `{ "error": "Unable to load recipe categories." }`. | Public, read-only.                                                 |
+| `GET /api/auth/[...nextauth]`  | Auth.js-managed authentication/session protocol handler.                                    | Auth.js protocol response, varying by operation; this is not a custom application JSON API.                                                                          | Public protocol endpoint; Auth.js handles the authentication flow. |
+| `POST /api/auth/[...nextauth]` | Auth.js-managed sign-in and authentication callback handler, including Credentials sign-in. | Auth.js protocol response, varying by operation.                                                                                                                     | Public protocol endpoint; credentials are validated by the server. |
 
 There are no REST endpoints for recipe or category mutations. Auth.js owns the authentication route behavior; recipe creation, review, and category management use protected server actions.
 

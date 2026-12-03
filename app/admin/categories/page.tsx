@@ -131,7 +131,7 @@ export default async function AdminCategoriesPage({
                 <button
                   type="submit"
                   aria-label={`Delete category ${category.name}`}
-                  className="inline-flex min-h-11 items-center rounded-full px-4 py-2 font-semibold text-red-700"
+                  className="inline-flex min-h-11 items-center rounded-full px-4 py-2 font-semibold text-red-800"
                 >
                   Delete category
                 </button>

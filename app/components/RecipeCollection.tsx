@@ -167,7 +167,7 @@ export default function RecipeCollection({ recipes }: { recipes: Recipe[] }) {
         ) : null}
         {categoriesError ? (
           <div className="space-y-2" role="alert">
-            <p className="text-sm text-red-700">{categoriesError}</p>
+            <p className="text-sm text-red-800">{categoriesError}</p>
             <button
               type="button"
               onClick={() => setRetryCount((current) => current + 1)}

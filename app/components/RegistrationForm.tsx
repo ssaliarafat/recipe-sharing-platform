@@ -45,7 +45,7 @@ export default function RegistrationForm() {
           <p
             id="registration-name-error"
             role="alert"
-            className="text-sm text-red-700"
+            className="text-sm text-red-800"
           >
             {state.errors.name}
           </p>
@@ -71,7 +71,7 @@ export default function RegistrationForm() {
           <p
             id="registration-email-error"
             role="alert"
-            className="text-sm text-red-700"
+            className="text-sm text-red-800"
           >
             {state.errors.email}
           </p>
@@ -97,7 +97,7 @@ export default function RegistrationForm() {
           <p
             id="registration-password-error"
             role="alert"
-            className="text-sm text-red-700"
+            className="text-sm text-red-800"
           >
             {state.errors.password}
           </p>
